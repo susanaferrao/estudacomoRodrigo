@@ -207,14 +207,13 @@ button:disabled{cursor:default}
 .cd b,.sbody .tag,.sbody .formula,.calcbtn,.calc .keys4 button.op,.sbody .sq span{color:var(--acc-tx)}
 :root[data-subj] .qchip{color:var(--acc-tx);border-color:var(--accent)}
 /* ecrã de perguntas: paleta da disciplina */
+:root[data-subj] .qcard{border-color:color-mix(in srgb,var(--s-m) 65%,transparent)}
 :root[data-subj] .prog i{background:var(--s-m)}
 :root[data-subj] .count{color:var(--acc-tx)}
 :root[data-subj] .qtop .back,:root[data-subj] .bm{border-color:var(--s-m);color:var(--acc-tx)}
 :root[data-subj] .bm.on{background:var(--accent-soft);border-color:var(--s-m);color:var(--acc-tx)}
 :root[data-subj] .qchip{color:var(--acc-tx);border-color:var(--s-m);background:var(--accent-soft)}
-:root[data-subj] .opt{border-color:var(--s-m)}
 :root[data-subj] .opt .l{border-color:var(--s-m);background:var(--accent-soft);color:var(--acc-tx)}
-:root[data-subj] .opt:not(:disabled):hover{border-color:var(--s-l)}
 :root[data-subj] .opt.sel{border-color:var(--s-m);background:var(--accent-soft)}
 :root[data-subj] .opt.sel .l{background:var(--s-m);border-color:var(--s-m);color:var(--s-ink)}
 :root[data-subj] .calcbtn{border-color:var(--s-m)}
@@ -2675,7 +2674,7 @@ function qview(){const id=quiz.ids[quiz.i],q=QS[id],P=TOPICS[q[0]];
  const hint=multi?`<p class="multihint">Pode haver mais do que uma certa. Seleciona todas e confirma.</p>`:'';
  return `<div class="qtop"><button class="back" aria-label="Sair" onclick="go(backTo)">×</button><div class="prog"><i style="width:${(quiz.i+(done?1:0))/n*100}%"></i></div><span class="count">${quiz.i+1}/${n}</span>
  <button class="bm ${sv?'on':''}" aria-label="${sv?'Remover das guardadas':'Guardar pergunta'}" onclick="toggleSave()"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 3h12v18l-6-4-6 4z" fill="${sv?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
- <div class="card"><span class="qchip">${esc(P.n)}</span><div class="qtext">${esc(q[2])}</div>${q[6]&&FIGS[q[6]]?`<div class="fig">${FIGS[q[6]]}</div>`:''}${needsCalc(q)?`<button class="calcbtn" onclick="toggleCalc()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>${calc.open?'Fechar calculadora':'Calculadora'}</button>${calc.open?calcHTML():''}`:''}${hint}<div class="opts">${opts}</div></div>${fb}
+ <div class="card qcard"><span class="qchip">${esc(P.n)}</span><div class="qtext">${esc(q[2])}</div>${q[6]&&FIGS[q[6]]?`<div class="fig">${FIGS[q[6]]}</div>`:''}${needsCalc(q)?`<button class="calcbtn" onclick="toggleCalc()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>${calc.open?'Fechar calculadora':'Calculadora'}</button>${calc.open?calcHTML():''}`:''}${hint}<div class="opts">${opts}</div></div>${fb}
  <p class="keys">Teclado: 1–4 para responder · Enter para avançar</p>`}
 
 function result(){const n=quiz.ids.length,p=Math.round(quiz.ok/n*100);

@@ -206,6 +206,24 @@ button:disabled{cursor:default}
 .sdots i.on,.sdots i.done{background:var(--prog,var(--c))}
 .cd b,.sbody .tag,.sbody .formula,.calcbtn,.calc .keys4 button.op,.sbody .sq span{color:var(--acc-tx)}
 :root[data-subj] .qchip{color:var(--acc-tx);border-color:var(--accent)}
+/* ecrã de perguntas: paleta da disciplina */
+:root[data-subj] .prog i{background:var(--s-m)}
+:root[data-subj] .count{color:var(--acc-tx)}
+:root[data-subj] .qtop .back,:root[data-subj] .bm{border-color:var(--s-m);color:var(--acc-tx)}
+:root[data-subj] .bm.on{background:var(--accent-soft);border-color:var(--s-m);color:var(--acc-tx)}
+:root[data-subj] .qchip{color:var(--acc-tx);border-color:var(--s-m);background:var(--accent-soft)}
+:root[data-subj] .opt{border-color:var(--s-m)}
+:root[data-subj] .opt .l{border-color:var(--s-m);background:var(--accent-soft);color:var(--acc-tx)}
+:root[data-subj] .opt:not(:disabled):hover{border-color:var(--s-l)}
+:root[data-subj] .opt.sel{border-color:var(--s-m);background:var(--accent-soft)}
+:root[data-subj] .opt.sel .l{background:var(--s-m);border-color:var(--s-m);color:var(--s-ink)}
+:root[data-subj] .calcbtn{border-color:var(--s-m)}
+:root[data-subj] .calc .keys4 button{border-color:var(--accent-soft)}
+:root[data-subj] .opt.right{background:var(--ok-soft);border-color:var(--ok)}
+:root[data-subj] .opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+:root[data-subj] .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+:root[data-subj] .opt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+:root[data-subj] .opt.right.miss{background:var(--card);border-style:dashed}
 </style>
 </head>
 <body>
@@ -2152,7 +2170,7 @@ const QS_EC2=[
 ["eb6","esc","Seleciona TODOS os fatores que melhoram a produtividade.",["Novas tecnologias","Formação profissional","Investimento em investigação e desenvolvimento"],["Aumentar o horário sem pausas","Reduzir a escolaridade"],"Também boas condições de trabalho, organização do trabalho e combinação ótima dos fatores."],
 ];
 
-for(const t in TESTS){const sj=SUBJ.find(x=>x.k===TESTS[t].subj);if(!sj)continue;const ks=[...(TESTS[t].keys||[]),...((TESTS[t].units||[]).flatMap(u=>u.keys||[]))];ks.forEach(k=>{if(TOPICS[k])TOPICS[k].c=sj.c})}
+const TSUBJ={};for(const t in TESTS){const sj=SUBJ.find(x=>x.k===TESTS[t].subj);if(!sj)continue;const ks=[...(TESTS[t].keys||[]),...((TESTS[t].units||[]).flatMap(u=>u.keys||[]))];ks.forEach(k=>{TSUBJ[k]=sj.k;if(TOPICS[k])TOPICS[k].c=sj.c})}
 const QS=[...QS_PT,...QS_EC,...QS_NEW,...QS_FI,...QS_EF,...QS_MA,...QS_GE,...QS_PT2,...QS_EC2];
 
 Object.assign(SUBN,{'f1:log':'Utilidade da lógica','f1:tese':'Tese e argumento','f1:prop':'Proposição','f2:ded':'Dedutivo vs. indutivo','f3:con':'Verdade, validade, solidez','f3b:sl':'Argumentos dos slides','f3c:ex':'Exercícios: classificar','f3c:val':'Exercícios: só validade','f4:tip':'Tipos A, E, I, O','f4:id':'Identificar o tipo','f5:rel':'Relações do quadrado','f5:neg':'Negação (contraditória)','f5:val':'Deduzir valores de verdade','f6:con':'Conectivas e símbolos','f6b:form':'Formalização','f7:val':'Valores de verdade','f8:lin':'Número de linhas','f8:col':'Colunas de P, Q, R, S','f8b:col':'Coluna final','f8b:lin':'Valor numa linha','f8b:base':'Tabelas básicas'});
@@ -2549,7 +2567,7 @@ function toggleCalc(){calc.open=!calc.open;render()}
 
 // ===================== ECRÃS =====================
 function header(back,title){return `<div class="top">${back?`<button class="back" aria-label="Voltar" onclick="${back}">‹</button>`:''}<h2>${title}</h2></div>`}
-function render(){const sk=view.name==='home'?'':view.name==='subj'?subjCur:(cur&&TESTS[cur]?TESTS[cur].subj:subjCur);if(sk)document.documentElement.setAttribute('data-subj',sk);else document.documentElement.removeAttribute('data-subj');$('#app').innerHTML=({home,subj,test,unit,study,quiz:qview,result,prog})[view.name]()}
+function render(){const qk=view.name==='quiz'&&quiz&&quiz.ids[quiz.i]!==undefined?TSUBJ[QS[quiz.ids[quiz.i]][0]]:null;const sk=qk?qk:view.name==='home'?'':view.name==='subj'?subjCur:(cur&&TESTS[cur]?TESTS[cur].subj:subjCur);if(sk)document.documentElement.setAttribute('data-subj',sk);else document.documentElement.removeAttribute('data-subj');$('#app').innerHTML=({home,subj,test,unit,study,quiz:qview,result,prog})[view.name]()}
 function studyOnly(T,s){return `${header(`subjCur='${T.subj}';go('subj')`,s.n+' · '+T.title)}
  <div class="testcard" style="background:var(--s-d,${s.c});color:#fff"><span class="k">Só estudo, por enquanto</span><span class="t">${T.title}</span><span class="small" style="opacity:.85">${T.units.reduce((a,u,i)=>a+STUDY()[i+1].length,0)} cartões em ${T.units.length} unidades</span></div>
  <div class="list">${T.units.map((u,i)=>`<button class="topic" style="--c:${s.c}" onclick="unitCur=${i};openStudy()"><div><div class="n">${i+1}. ${u.n}</div><div class="s">${u.s}</div></div><span class="best">${STUDY()[i+1].length} cartões</span></button>`).join('')}</div>`}

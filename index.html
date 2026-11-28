@@ -23,7 +23,7 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f141c; --card:#171e29; --ink:#e7eaf0; --muted:#98a1b1; --line:#283244; --soft:#1e2734;
+  --bg:#10141C; --card:#171e29; --ink:#e7eaf0; --muted:#98a1b1; --line:#283244; --soft:#1e2734;
   --accent:#8fb0e8; --accent-ink:#0f141c; --accent-soft:#1f2b3e;
   --ok:#4cc38a; --ok-soft:#14291f; --bad:#ef7a6c; --bad-soft:#31191a; color-scheme:dark}}
 *{box-sizing:border-box}
@@ -189,6 +189,23 @@ button:disabled{cursor:default}
 .fbar .t{height:14px;border-radius:4px;background:var(--line);overflow:hidden}.fbar .t i{display:block;height:100%;background:var(--accent)}
 .fbar span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 
+/* cores por disciplina */
+:root[data-subj="pt"]{--s-d:#991B1B;--s-m:#EF4444;--s-l:#FCA5A5;--s-ink:#fff}
+:root[data-subj="ma"]{--s-d:#1E3A8A;--s-m:#2563EB;--s-l:#93C5FD;--s-ink:#fff}
+:root[data-subj="ec"]{--s-d:#134E4A;--s-m:#0D9488;--s-l:#5EEAD4;--s-ink:#fff}
+:root[data-subj="ge"]{--s-d:#9A3412;--s-m:#F59E0B;--s-l:#FBBF24;--s-ink:#10141C}
+:root[data-subj="in"]{--s-d:#164E63;--s-m:#0891B2;--s-l:#67E8F9;--s-ink:#fff}
+:root[data-subj="fi"]{--s-d:#4C1D95;--s-m:#8B5CF6;--s-l:#C4B5FD;--s-ink:#fff}
+:root[data-subj="ef"]{--s-d:#9F1239;--s-m:#F43F5E;--s-l:#FDA4AF;--s-ink:#fff}
+
+:root{--acc-tx:var(--accent)}
+:root[data-subj]{--accent:var(--s-m);--accent-ink:var(--s-ink);--accent-soft:color-mix(in srgb,var(--s-l) 28%,#fff);--acc-tx:var(--s-d)}
+@media (prefers-color-scheme:dark){:root[data-subj]:not([data-theme="light"]){--accent-soft:var(--s-d);--acc-tx:var(--s-l);--prog:var(--s-l)}}
+.prog i{background:var(--prog,var(--accent))}
+.bar i{background:var(--prog,var(--c,var(--accent)))}
+.sdots i.on,.sdots i.done{background:var(--prog,var(--c))}
+.cd b,.sbody .tag,.sbody .formula,.calcbtn,.calc .keys4 button.op,.sbody .sq span{color:var(--acc-tx)}
+:root[data-subj] .qchip{color:var(--acc-tx);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1841,13 +1858,13 @@ const QS_PT2=[
 // ===================== CONFIGURAÇÃO =====================
 // Disciplinas: on=true quando houver perguntas. Para acrescentar, criar o banco de perguntas, os TOPICS e um teste em TESTS.
 const SUBJ=[
- {k:'pt',n:'Português',ic:'Pt',c:'#a23b4c'},
- {k:'ma',n:'Matemática A',ic:'Ma',c:'#2d5fa8'},
- {k:'ec',n:'Economia A',ic:'Ec',c:'#2f7d5b'},
- {k:'fi',n:'Filosofia',ic:'Fi',c:'#6b4fa0'},
- {k:'ge',n:'Geografia A',ic:'Ge',c:'#1f7f86'},
- {k:'in',n:'Inglês',ic:'In',c:'#b5651d'},
- {k:'ef',n:'Educação Física',ic:'EF',c:'#5b6577'},
+ {k:'pt',n:'Português',ic:'Pt',c:'#EF4444',d:'#991B1B',l:'#FCA5A5',ink:'#fff'},
+ {k:'ma',n:'Matemática A',ic:'Ma',c:'#2563EB',d:'#1E3A8A',l:'#93C5FD',ink:'#fff'},
+ {k:'ec',n:'Economia A',ic:'Ec',c:'#0D9488',d:'#134E4A',l:'#5EEAD4',ink:'#fff'},
+ {k:'fi',n:'Filosofia',ic:'Fi',c:'#8B5CF6',d:'#4C1D95',l:'#C4B5FD',ink:'#fff'},
+ {k:'ge',n:'Geografia A',ic:'Ge',c:'#F59E0B',d:'#9A3412',l:'#FBBF24',ink:'#10141C'},
+ {k:'in',n:'Inglês',ic:'In',c:'#0891B2',d:'#164E63',l:'#67E8F9',ink:'#fff'},
+ {k:'ef',n:'Educação Física',ic:'EF',c:'#F43F5E',d:'#9F1239',l:'#FDA4AF',ink:'#fff'},
 ];
 const TOPICS={
  p1:{n:'A lírica trovadoresca',s:'Época, língua, cancioneiros, trovadores e jograis',c:'#8a5a2b'},
@@ -2135,6 +2152,7 @@ const QS_EC2=[
 ["eb6","esc","Seleciona TODOS os fatores que melhoram a produtividade.",["Novas tecnologias","Formação profissional","Investimento em investigação e desenvolvimento"],["Aumentar o horário sem pausas","Reduzir a escolaridade"],"Também boas condições de trabalho, organização do trabalho e combinação ótima dos fatores."],
 ];
 
+for(const t in TESTS){const sj=SUBJ.find(x=>x.k===TESTS[t].subj);if(!sj)continue;const ks=[...(TESTS[t].keys||[]),...((TESTS[t].units||[]).flatMap(u=>u.keys||[]))];ks.forEach(k=>{if(TOPICS[k])TOPICS[k].c=sj.c})}
 const QS=[...QS_PT,...QS_EC,...QS_NEW,...QS_FI,...QS_EF,...QS_MA,...QS_GE,...QS_PT2,...QS_EC2];
 
 Object.assign(SUBN,{'f1:log':'Utilidade da lógica','f1:tese':'Tese e argumento','f1:prop':'Proposição','f2:ded':'Dedutivo vs. indutivo','f3:con':'Verdade, validade, solidez','f3b:sl':'Argumentos dos slides','f3c:ex':'Exercícios: classificar','f3c:val':'Exercícios: só validade','f4:tip':'Tipos A, E, I, O','f4:id':'Identificar o tipo','f5:rel':'Relações do quadrado','f5:neg':'Negação (contraditória)','f5:val':'Deduzir valores de verdade','f6:con':'Conectivas e símbolos','f6b:form':'Formalização','f7:val':'Valores de verdade','f8:lin':'Número de linhas','f8:col':'Colunas de P, Q, R, S','f8b:col':'Coluna final','f8b:lin':'Valor numa linha','f8b:base':'Tabelas básicas'});
@@ -2531,14 +2549,14 @@ function toggleCalc(){calc.open=!calc.open;render()}
 
 // ===================== ECRÃS =====================
 function header(back,title){return `<div class="top">${back?`<button class="back" aria-label="Voltar" onclick="${back}">‹</button>`:''}<h2>${title}</h2></div>`}
-function render(){$('#app').innerHTML=({home,subj,test,unit,study,quiz:qview,result,prog})[view.name]()}
+function render(){const sk=view.name==='home'?'':view.name==='subj'?subjCur:(cur&&TESTS[cur]?TESTS[cur].subj:subjCur);if(sk)document.documentElement.setAttribute('data-subj',sk);else document.documentElement.removeAttribute('data-subj');$('#app').innerHTML=({home,subj,test,unit,study,quiz:qview,result,prog})[view.name]()}
 function studyOnly(T,s){return `${header(`subjCur='${T.subj}';go('subj')`,s.n+' · '+T.title)}
- <div class="testcard" style="background:${s.c};color:#fff"><span class="k">Só estudo, por enquanto</span><span class="t">${T.title}</span><span class="small" style="opacity:.85">${T.units.reduce((a,u,i)=>a+STUDY()[i+1].length,0)} cartões em ${T.units.length} unidades</span></div>
+ <div class="testcard" style="background:var(--s-d,${s.c});color:#fff"><span class="k">Só estudo, por enquanto</span><span class="t">${T.title}</span><span class="small" style="opacity:.85">${T.units.reduce((a,u,i)=>a+STUDY()[i+1].length,0)} cartões em ${T.units.length} unidades</span></div>
  <div class="list">${T.units.map((u,i)=>`<button class="topic" style="--c:${s.c}" onclick="unitCur=${i};openStudy()"><div><div class="n">${i+1}. ${u.n}</div><div class="s">${u.s}</div></div><span class="best">${STUDY()[i+1].length} cartões</span></button>`).join('')}</div>`}
 function unit(){const T=T_(),u=T.units[unitCur],c=SUBJ.find(x=>x.k===T.subj).c,st=stats('unit:'+cur+':'+unitCur),cards=STUDY()?STUDY()[unitCur+1]:null;
  const tl=u.keys.map(k=>{const P=TOPICS[k],s2=stats(k),cv=cover(k);return `<button class="topic" style="--c:${P.c}" onclick="start('${k}')"><div><div class="n">${P.n}</div><div class="s">${cv.s}/${cv.n} vistas</div></div><span class="best">${s2?`<b>${s2.best}%</b><br>melhor`:'—'}</span></button>`}).join('');
  return `${header("go('test')",'Unidade '+(unitCur+1))}
- <div class="testcard" style="background:${c};color:#fff"><span class="k">${T.title} · ${T.name}</span><span class="t">${u.n}</span><span class="small" style="opacity:.85">${u.s}</span></div>
+ <div class="testcard" style="background:var(--s-d,${c});color:#fff"><span class="k">${T.title} · ${T.name}</span><span class="t">${u.n}</span><span class="small" style="opacity:.85">${u.s}</span></div>
  <div class="mode">${cards?`<button onclick="openStudy()"><b>Estudar</b><span>${cards.length} cartões</span></button>`:''}
  <button onclick="start('unit:${cur}:${unitCur}')"><b>Testar</b><span>${st?`melhor: ${st.best}%`:size()+' perguntas'}</span></button></div>
  <div class="row"><span class="muted small">Perguntas por ronda</span><div class="seg">${[10,20,30].map(n=>`<button class="${size()===n?'on':''}" onclick="setSize(${n})">${n}</button>`).join('')}</div></div>
@@ -2556,7 +2574,7 @@ function levels(T,s){const L=LV(),back=`subjCur='${T.subj}';go('subj')`,c=s.c;
   return `<button class="topic ${open?'':'lock'}" style="--c:${c}" ${open?`onclick="start('lvl:${cur}:${i}')"`:'disabled'}><div><div class="n">Nível ${i+1} · ${P.n}</div><div class="s">${P.s} · ${n} perguntas</div></div><span class="best">${right}</span></button>`}).join('');
  const nw=S.wrong.filter(inCur).length,cards=STUDY();
  return `${header(back,s.n+' · '+T.title)}
- <div class="testcard" style="background:${c};color:#fff"><span class="k">${T.when?'Teste a '+fmtDate(T.when):'Treino por níveis'}</span><span class="t">${T.title}</span><span class="small" style="opacity:.85">Rondas de ${LVN} perguntas. Um nível fica dominado com 2 rondas seguidas a 100%.</span></div>
+ <div class="testcard" style="background:var(--s-d,${c});color:#fff"><span class="k">${T.when?'Teste a '+fmtDate(T.when):'Treino por níveis'}</span><span class="t">${T.title}</span><span class="small" style="opacity:.85">Rondas de ${LVN} perguntas. Um nível fica dominado com 2 rondas seguidas a 100%.</span></div>
  ${cdBox(T)}
  <h3 style="margin:6px 2px 0">Treinar</h3><div class="list">${lv}</div>
  <div class="pill2"><button onclick="start('${ERR()}')" ${nw?'':'disabled'}>Os meus erros<span>${nw} para rever</span></button>
@@ -2591,11 +2609,11 @@ document.addEventListener('click',chTap);
 function home(){
  return `<div class="hello"><h1>Estudo 10.º ano</h1><p class="muted">Escolhe a disciplina.</p></div>
  <div class="grid">${SUBJ.map(s=>{const on=Object.values(TESTS).some(T=>T.subj===s.k);
-  return on?`<button class="subj on" onclick="openSubj('${s.k}')"><span class="ic" style="background:${s.c}">${s.ic}</span><h3>${s.n}</h3><span class="tag">${tagFor(s.k)}</span></button>`
-  :`<div class="subj off"><span class="ic" style="background:${s.c}">${s.ic}</span><h3>${s.n}</h3><span class="tag">Em breve</span></div>`}).join('')}</div>`}
+  return on?`<button class="subj on" onclick="openSubj('${s.k}')"><span class="ic" style="background:${s.c};color:${s.ink||'#fff'}">${s.ic}</span><h3>${s.n}</h3><span class="tag">${tagFor(s.k)}</span></button>`
+  :`<div class="subj off"><span class="ic" style="background:${s.c};color:${s.ink||'#fff'}">${s.ic}</span><h3>${s.n}</h3><span class="tag">Em breve</span></div>`}).join('')}</div>`}
 
 function subj(){const s=SUBJ.find(x=>x.k===subjCur);const L=Object.keys(TESTS).filter(t=>TESTS[t].subj===subjCur);
- return `${header("go('home')",s.n)}<div class="list">${L.map(t=>{const T=TESTS[t];return `<button class="testcard" style="background:${s.c};color:#fff" onclick="openTest('${t}')"><span class="k">${T.when?fmtDate(T.when):'Data por definir'}</span><span class="t">${T.title} · ${T.name}</span></button>`}).join('')}</div>`}
+ return `${header("go('home')",s.n)}<div class="list">${L.map(t=>{const T=TESTS[t];return `<button class="testcard" style="background:var(--s-d,${s.c});color:#fff" onclick="openTest('${t}')"><span class="k">${T.when?fmtDate(T.when):'Data por definir'}</span><span class="t">${T.title} · ${T.name}</span></button>`}).join('')}</div>`}
 
 function test(){const T=T_(),s=SUBJ.find(x=>x.k===T.subj);if(!T.keys.length)return studyOnly(T,s);if(T.levels)return levels(T,s);
  const back=`subjCur='${T.subj}';go('subj')`;
@@ -2610,7 +2628,7 @@ function test(){const T=T_(),s=SUBJ.find(x=>x.k===T.subj);if(!T.keys.length)retu
  const tm=S.time[cur]||0,td=(S.tday&&S.tday.d===new Date().toISOString().slice(0,10))?(S.tday[cur]||0):0;
  const rounds=S.history.filter(x=>x.t.startsWith('unit:'+cur+':')||T.keys.includes(x.t)||[ALL(),ERR(),SAV()].includes(x.t)||(x.t.startsWith('sub:')&&T.keys.includes(x.t.slice(4).split(':')[0]))).length;
  return `${header(back,s.n+' · '+T.title)}
- <div class="testcard" style="background:${s.c};color:#fff"><span class="k">${T.when?'Teste a '+fmtDate(T.when):'Data do teste por definir'}</span><span class="t">${T.name}</span><span class="small" style="opacity:.85">${QS.filter((q,i)=>inCur(i)).length} perguntas · rondas de 10, 20 ou 30</span></div>
+ <div class="testcard" style="background:var(--s-d,${s.c});color:#fff"><span class="k">${T.when?'Teste a '+fmtDate(T.when):'Data do teste por definir'}</span><span class="t">${T.name}</span><span class="small" style="opacity:.85">${QS.filter((q,i)=>inCur(i)).length} perguntas · rondas de 10, 20 ou 30</span></div>
  ${cdBox(T)}
  <div class="card prep"><div class="row"><h3>Preparação estimada</h3><span class="pp">${P.p}%</span></div><div class="bar"><i style="width:${P.p}%"></i></div>
  <p class="muted small">${P.p===0?'Faz uma ronda para começar a medir.':`Conta as perguntas já vistas e os acertos recentes em cada matéria.${P.p<85&&P.weak?` Mais fraco: <b>${esc(P.weak)}</b>.`:''}`}</p>

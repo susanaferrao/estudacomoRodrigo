@@ -2520,7 +2520,7 @@ function stratified(ids,n){const g={};shuffle(ids).forEach(i=>{const k=QS[i][1];
  const keys=shuffle(Object.keys(g)),out=[];let r=0;
  while(out.length<n&&keys.some(k=>g[k].length>r)){keys.forEach(k=>{if(out.length<n&&g[k][r]!==undefined)out.push(g[k][r])});r++}
  return shuffle(out)}
-function fresh(ids,n){const un=ids.filter(i=>!S.seen[i]);if(un.length>=n)return stratified(un,n);return shuffle(un.concat(stratified(ids.filter(i=>S.seen[i]),n-un.length)))}
+function fresh(ids,n){const by={};ids.forEach(i=>{const c=+S.seen[i]||0;(by[c]=by[c]||[]).push(i)});const cs=Object.keys(by).map(Number).sort((a,b)=>a-b);let out=[];for(const c of cs){const need=n-out.length;if(need<=0)break;const g=by[c];out=out.concat(g.length<=need?g:stratified(g,need))}return shuffle(out)}
 function cover(k){const ids=idsOf(k);const s=ids.filter(i=>S.seen[i]).length;return {s,n:ids.length,p:ids.length?Math.round(s/ids.length*100):0}}
 function build(t){
  if(t.startsWith('lvl:')){const ids=idsOf(T_().keys[+t.split(':')[2]]);return fresh(ids,Math.min(LVN,ids.length)).sort((a,b)=>a-b)}
@@ -2575,7 +2575,7 @@ function confirmMulti(){if(!quiz||quiz.answered!==null||!quiz.sel.length)return;
  finish(ch.length===q[3].length&&ch.every(c=>q[3].includes(c)),'m')}
 function answer(j){if(!quiz||quiz.answered!==null)return;const q=QS[quiz.ids[quiz.i]];if(isMulti(q))return toggleSel(j);finish(quiz.opts[j]===q[3],j)}
 function finish(good,mark,pts){const id=quiz.ids[quiz.i],q=QS[id];if(pts===undefined)pts=good?1:0;quiz.pts=pts;
- tick();recAdd(q[0],good);quiz.answered=mark;quiz.good=good;S.seen[id]=1;const k=q[0]+':'+q[1];const st=S.sub[k]||[0,0];st[1]++;st[0]+=pts;S.sub[k]=st;
+ tick();recAdd(q[0],good);quiz.answered=mark;quiz.good=good;S.seen[id]=(+S.seen[id]||0)+1;const k=q[0]+':'+q[1];const st=S.sub[k]||[0,0];st[1]++;st[0]+=pts;S.sub[k]=st;
  quiz.ok+=pts;if(good){if(quiz.t===ERR())S.wrong=S.wrong.filter(x=>x!==id)}else{quiz.wrongs.push(id);if(!S.wrong.includes(id))S.wrong.push(id)}
  save();render();setTimeout(()=>{const f=$('#fb');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'})},40)}
 function next(){if(!quiz||quiz.answered===null)return;tick();calc.ex='';calc.rs='';quiz.i++;quiz.answered=null;quiz.opts=null;quiz.sel=[];quiz.copt=null;quiz.csel=[];
@@ -2624,13 +2624,15 @@ function studyOnly(T,s){return `${header(`subjCur='${T.subj}';go('subj')`,s.n+' 
  <div class="testcard" style="background:var(--s-d,${s.c});color:#fff"><span class="k">Só estudo, por enquanto</span><span class="t">${T.title}</span><span class="small" style="opacity:.85">${T.units.reduce((a,u,i)=>a+STUDY()[i+1].length,0)} cartões em ${T.units.length} unidades</span></div>
  <div class="list">${T.units.map((u,i)=>`<button class="topic" style="--c:${s.c}" onclick="unitCur=${i};openStudy()"><div><div class="n">${i+1}. ${u.n}</div><div class="s">${u.s}</div></div><span class="best">${STUDY()[i+1].length} cartões</span></button>`).join('')}</div>`}
 function unit(){const T=T_(),u=T.units[unitCur],c=SUBJ.find(x=>x.k===T.subj).c,st=stats('unit:'+cur+':'+unitCur),cards=STUDY()?STUDY()[unitCur+1]:null;
- const tl=u.keys.map(k=>{const P=TOPICS[k],s2=stats(k),cv=cover(k);return `<button class="topic" style="--c:${P.c}" onclick="start('${k}')"><div><div class="n">${P.n}</div><div class="s">${cv.s}/${cv.n} vistas</div></div><span class="best">${s2?`<b>${s2.best}%</b><br>melhor · ${s2.bv} val.`:'—'}</span></button>`}).join('');
+ const parts=[];u.keys.forEach(k=>{const sb=[];QS.forEach((q,i)=>{if(q[0]===k){const key=k+':'+q[1];let p=sb.find(x=>x.key===key);if(!p){p={key,ids:[]};sb.push(p)}p.ids.push(i)}});sb.forEach(p=>parts.push(p))});
+ const nAll=parts.reduce((a,p)=>a+p.ids.length,0),nRound=Math.min(size(),nAll);
+ const tl=parts.length<2?'':parts.map(p=>{const s2=stats('sub:'+p.key),sn=p.ids.filter(i=>S.seen[i]).length,nm=SUBN[p.key]||TOPICS[p.key.split(':')[0]].n;return `<button class="topic" style="--c:${c}" onclick="start('sub:${p.key}')"><div><div class="n">${esc(nm)}</div><div class="s">${p.ids.length} perguntas · ${sn} vistas</div></div><span class="best">${s2?`<b>${s2.best}%</b><br>melhor · ${s2.bv} val.`:'—'}</span></button>`}).join('');
  return `${header("go('test')",'Unidade '+(unitCur+1))}
  <div class="testcard" style="background:var(--s-d,${c});color:#fff"><span class="k">${T.title} · ${T.name}</span><span class="t">${u.n}</span><span class="small" style="opacity:.85">${u.s}</span></div>
  <div class="mode">${cards?`<button onclick="openStudy()"><b>Estudar</b><span>${cards.length} cartões</span></button>`:''}
- <button onclick="start('unit:${cur}:${unitCur}')"><b>Testar</b><span>${st?`melhor: ${st.best}%`:size()+' perguntas'}</span></button></div>
+ <button onclick="start('unit:${cur}:${unitCur}')"><b>Testar</b><span>${nRound} perguntas de toda a unidade${st?` · melhor ${st.best}%`:''}</span></button></div>
  <div class="row"><span class="muted small">Perguntas por ronda</span><div class="seg">${[10,20,30].map(n=>`<button class="${size()===n?'on':''}" onclick="setSize(${n})">${n}</button>`).join('')}</div></div>
- <p class="muted small" style="margin:4px 2px 0">Ou treinar só uma parte:</p><div class="list">${tl}</div>`}
+ ${tl?`<p class="muted small" style="margin:4px 2px 0">Ou treinar só um tema desta unidade:</p><div class="list">${tl}</div>`:''}`}
 function study(){const T=T_(),u=T.units[unitCur],cards=STUDY()[unitCur+1],k=cards[studyI],n=cards.length,c=SUBJ.find(x=>x.k===T.subj).c;
  return `${header(T.keys.length&&!T.levels?"go('unit')":"go('test')",u.n)}
  <div class="sdots">${cards.map((_,i)=>`<i class="${i===studyI?'on':i<studyI?'done':''}" style="--c:${c}"></i>`).join('')}</div>
